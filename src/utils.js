@@ -17,10 +17,16 @@ export function loadEnvFile(envPath = ".env") {
   }
 }
 
+function sanitizeLogText(value) {
+  return String(value).replace(/[\r\n\x00-\x1f\x7f]/g, " ");
+}
+
 export function logShift(agentName, message, logFile = "runs/night-shift.log") {
   fs.mkdirSync(path.dirname(logFile), { recursive: true });
   const timeStr = new Date().toTimeString().slice(0, 8);
-  const entry = timeStr + " | " + agentName.padEnd(16) + " | " + message;
+  const safeAgent = sanitizeLogText(agentName).padEnd(16);
+  const safeMessage = sanitizeLogText(message);
+  const entry = timeStr + " | " + safeAgent + " | " + safeMessage;
   console.log(entry);
   fs.appendFileSync(logFile, entry + "\n", "utf8");
 }
